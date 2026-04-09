@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Timbuktu 데이터센터 냉각시스템 도식화</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: #f0f4f8;
+    color: #1a202c;
+    line-height: 1.7;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: linear-gradient(135deg, #0d1b2a 0%, #1b2d4f 50%, #234578 100%);
+    color: white;
+    padding: 48px 40px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(circle at 30% 70%, rgba(59,130,246,0.12) 0%, transparent 50%),
+                radial-gradient(circle at 70% 30%, rgba(16,185,129,0.08) 0%, transparent 50%);
+    pointer-events: none;
+  }
+  .header h1 {
+    font-size: 2.2rem;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    position: relative;
+  }
+  .header .subtitle {
+    margin-top: 8px;
+    font-size: 1rem;
+    font-weight: 300;
+    opacity: 0.8;
+    position: relative;
+  }
+  .header .badge {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 4px 16px;
+    background: rgba(59,130,246,0.25);
+    border: 1px solid rgba(59,130,246,0.4);
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    position: relative;
+  }
+
+  /* ── Container ── */
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 24px 60px;
+  }
+
+  /* ── Section ── */
+  .section {
+    background: white;
+    border-radius: 16px;
+    padding: 36px 40px;
+    margin-bottom: 28px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+  }
+  .section-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #1e3a5f;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px; height: 32px;
+    background: #1e3a5f;
+    color: white;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* ── Overview Diagram (SVG) ── */
+  .diagram-wrap {
+    background: #fafcff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 24px;
+    overflow-x: auto;
+  }
+  .diagram-wrap svg { display: block; margin: 0 auto; }
+
+  /* ── Spec Table ── */
+  .spec-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.88rem;
+    margin-top: 16px;
+  }
+  .spec-table thead th {
+    background: #1e3a5f;
+    color: white;
+    padding: 10px 14px;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .spec-table thead th:first-child { border-radius: 8px 0 0 0; }
+  .spec-table thead th:last-child  { border-radius: 0 8px 0 0; }
+  .spec-table tbody td {
+    padding: 9px 14px;
+    border-bottom: 1px solid #edf2f7;
+  }
+  .spec-table tbody tr:nth-child(even) { background: #f7fafc; }
+  .spec-table tbody tr:last-child td:first-child { border-radius: 0 0 0 8px; }
+  .spec-table tbody tr:last-child td:last-child  { border-radius: 0 0 8px 0; }
+
+  /* ── Info Cards ── */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 18px;
+    margin-top: 18px;
+  }
+  .info-card {
+    background: #f7fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 22px 24px;
+    transition: box-shadow .2s;
+  }
+  .info-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+  .info-card h4 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #2b6cb0;
+    margin-bottom: 8px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .info-card p, .info-card ul { font-size: 0.86rem; color: #4a5568; }
+  .info-card ul { padding-left: 18px; margin-top: 4px; }
+  .info-card ul li { margin-bottom: 3px; }
+
+  .tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .tag-blue  { background: #ebf4ff; color: #2b6cb0; }
+  .tag-green { background: #e6fffa; color: #276749; }
+  .tag-red   { background: #fff5f5; color: #c53030; }
+  .tag-amber { background: #fffbeb; color: #92400e; }
+
+  /* ── Flow steps ── */
+  .flow-steps {
+    display: flex;
+    gap: 0;
+    margin-top: 20px;
+    flex-wrap: wrap;
+    align-items: stretch;
+  }
+  .flow-step {
+    flex: 1;
+    min-width: 180px;
+    padding: 18px 20px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    position: relative;
+    text-align: center;
+  }
+  .flow-step:first-child { border-radius: 12px 0 0 12px; }
+  .flow-step:last-child  { border-radius: 0 12px 12px 0; }
+  .flow-step .step-num {
+    width: 28px; height: 28px;
+    background: #3182ce;
+    color: white;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .flow-step h5 { font-size: 0.88rem; font-weight: 700; color: #1e3a5f; margin-bottom: 4px; }
+  .flow-step p  { font-size: 0.78rem; color: #718096; }
+  .flow-arrow {
+    display: flex;
+    align-items: center;
+    color: #3182ce;
+    font-size: 1.6rem;
+    font-weight: 700;
+    padding: 0 2px;
+    flex-shrink: 0;
+  }
+
+  /* ── Legend ── */
+  .legend {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+    font-size: 0.82rem;
+    color: #4a5568;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot {
+    width: 14px; height: 14px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    .header h1 { font-size: 1.5rem; }
+    .section { padding: 24px 20px; }
+    .flow-steps { flex-direction: column; }
+    .flow-arrow { transform: rotate(90deg); justify-content: center; padding: 4px 0; }
+    .flow-step:first-child, .flow-step:last-child { border-radius: 12px; }
+  }
+
+  .highlight-box {
+    background: linear-gradient(135deg, #ebf8ff 0%, #e6fffa 100%);
+    border-left: 4px solid #3182ce;
+    border-radius: 0 10px 10px 0;
+    padding: 16px 20px;
+    margin: 16px 0;
+    font-size: 0.88rem;
+    color: #2d3748;
+  }
+
+  .temp-flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 14px 0;
+    flex-wrap: wrap;
+  }
+  .temp-box {
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-align: center;
+    min-width: 120px;
+  }
+  .temp-cold { background: #bee3f8; color: #1a365d; }
+  .temp-warm { background: #fefcbf; color: #744210; }
+  .temp-hot  { background: #fed7d7; color: #742a2a; }
+  .temp-arrow { font-size: 1.2rem; color: #718096; }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════ HEADER ════════════════════ -->
+<div class="header">
+  <h1>TIMBUKTU 데이터센터 냉각시스템</h1>
+  <div class="subtitle">A동 기계설비 설계도면 기반 냉각방식 분석 및 도식화</div>
+  <div class="badge">HAEAHN Architecture &middot; 프리쿨링 공냉식 냉동기 + CRAH 시스템</div>
+</div>
+
+<div class="container">
+
+<!-- ════════════════ 1. 시스템 개요 ════════════════ -->
+<div class="section">
+  <div class="section-title"><span class="num">1</span> 냉각시스템 전체 개요</div>
+
+  <p style="font-size:0.92rem; color:#4a5568; margin-bottom:18px;">
+    Timbuktu 데이터센터(A동)는 <strong>프리쿨링 공냉식 냉동기(Air Cooled Chiller with Free Cooling)</strong>를 열원기기로 사용하고,
+    데이터홀 내부에는 <strong>CRAH(Computer Room Air Handler)</strong>를 배치하여 <strong>냉수(Chilled Water)</strong>를 매개체로 서버 발열을 제거하는
+    <strong>간접 수냉식(Indirect Water-Cooled) 공냉 하이브리드</strong> 구조를 채택하고 있습니다.
+  </p>
+
+  <div class="highlight-box">
+    <strong>핵심 원리:</strong> 서버 &rarr; 실내공기(열전달) &rarr; CRAH 냉수코일(열교환) &rarr; 냉수배관(열운반) &rarr; 프리쿨링 공냉식 냉동기(외기 방열)
+  </div>
+
+  <!-- Legend -->
+  <div class="legend" style="margin-top:20px; margin-bottom: 8px;">
+    <div class="legend-item"><div class="legend-dot" style="background:#3182ce;"></div> 냉수 공급(CWS) &mdash; 저온</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#e53e3e;"></div> 냉수 환수(CWR) &mdash; 고온</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#38a169;"></div> 외기(Free Cooling)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#d69e2e;"></div> 냉매(R-134a)</div>
+  </div>
+
+  <!-- ── Main Diagram SVG ── -->
+  <div class="diagram-wrap">
+    <svg viewBox="0 0 1100 680" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:1100px;">
+      <!-- Background zones -->
+      <rect x="20" y="20" width="1060" height="180" rx="12" fill="#f0fff4" stroke="#c6f6d5" stroke-width="1.5"/>
+      <rect x="20" y="210" width="1060" height="120" rx="12" fill="#fff5f5" stroke="#fed7d7" stroke-width="1.5"/>
+      <rect x="20" y="340" width="1060" height="140" rx="12" fill="#ebf8ff" stroke="#bee3f8" stroke-width="1.5"/>
+      <rect x="20" y="490" width="1060" height="170" rx="12" fill="#fefcbf" stroke="#fefcbf" stroke-width="1.5"/>
+
+      <!-- Zone Labels -->
+      <text x="40" y="46" font-size="13" font-weight="700" fill="#276749">외부 &mdash; 옥상/옥외 (프리쿨링 공냉식 냉동기)</text>
+      <text x="40" y="234" font-size="13" font-weight="700" fill="#c53030">기계실 &mdash; 지하4층 (냉수 펌프 &amp; 배관)</text>
+      <text x="40" y="364" font-size="13" font-weight="700" fill="#2b6cb0">데이터홀 &mdash; 지하4층~지상3층 (CRAH)</text>
+      <text x="40" y="514" font-size="13" font-weight="700" fill="#92400e">서버실 내부 &mdash; 서버 랙 (발열원)</text>
+
+      <!-- ═══ 외부: Free Cooling Chiller ═══ -->
+      <rect x="120" y="65" width="220" height="110" rx="10" fill="white" stroke="#38a169" stroke-width="2"/>
+      <text x="230" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="#276749">프리쿨링 공냉식 냉동기</text>
+      <text x="230" y="108" text-anchor="middle" font-size="9.5" fill="#4a5568">ICS-CH-1 ~ ICS-CH-20</text>
+      <text x="230" y="122" text-anchor="middle" font-size="9" fill="#718096">2,250 kW × 20대</text>
+      <text x="230" y="136" text-anchor="middle" font-size="9" fill="#718096">R-134a / EC Axial Fan</text>
+      <text x="230" y="150" text-anchor="middle" font-size="9" fill="#718096">DI Free Centrifuge 압축기</text>
+      <!-- Fan icon -->
+      <circle cx="160" y="145" r="12" fill="#e6fffa" stroke="#38a169" stroke-width="1.5" cy="155"/>
+      <text x="160" y="159" text-anchor="middle" font-size="10">🌀</text>
+
+      <!-- Free cooling explanation box -->
+      <rect x="400" y="65" width="280" height="110" rx="10" fill="white" stroke="#38a169" stroke-width="1.5" stroke-dasharray="5,3"/>
+      <text x="540" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="#276749">프리쿨링 운전 모드</text>
+      <text x="540" y="106" text-anchor="middle" font-size="9" fill="#4a5568">외기온도 &lt; 설정값 시 압축기 OFF</text>
+      <text x="540" y="120" text-anchor="middle" font-size="9" fill="#4a5568">외기만으로 냉수 냉각 (에너지 절감)</text>
+      <line x1="420" y1="132" x2="660" y2="132" stroke="#c6f6d5" stroke-width="1"/>
+      <text x="540" y="148" text-anchor="middle" font-size="9" fill="#4a5568">외기온도 &gt; 설정값 시 압축기 ON</text>
+      <text x="540" y="162" text-anchor="middle" font-size="9" fill="#4a5568">기계식 냉동 + 외기 보조 냉각</text>
+
+      <!-- UCS Chiller -->
+      <rect x="740" y="65" width="200" height="110" rx="10" fill="white" stroke="#9ae6b4" stroke-width="1.5"/>
+      <text x="840" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="#276749">유틸리티 냉동기</text>
+      <text x="840" y="108" text-anchor="middle" font-size="9.5" fill="#4a5568">UCS-CH-1 ~ UCS-CH-3</text>
+      <text x="840" y="122" text-anchor="middle" font-size="9" fill="#718096">1,200 kW × 3대</text>
+      <text x="840" y="136" text-anchor="middle" font-size="9" fill="#718096">(전기실, 사무공간 등)</text>
+
+      <!-- Green air arrows (외기) -->
+      <path d="M80 90 L110 90" stroke="#38a169" stroke-width="2" marker-end="url(#arrowGreen)"/>
+      <path d="M80 140 L110 140" stroke="#38a169" stroke-width="2" marker-end="url(#arrowGreen)"/>
+      <text x="60" y="118" text-anchor="middle" font-size="9" fill="#38a169" font-weight="600">외기</text>
+
+      <!-- ═══ Pipe: Chiller → Pump Room ═══ -->
+      <!-- CWS (cold - blue) going down -->
+      <line x1="200" y1="175" x2="200" y2="250" stroke="#3182ce" stroke-width="3"/>
+      <polygon points="200,255 195,245 205,245" fill="#3182ce"/>
+      <text x="185" y="218" font-size="8" fill="#3182ce" font-weight="600" transform="rotate(-90,185,218)">CWS</text>
+
+      <!-- CWR (hot - red) going up -->
+      <line x1="260" y1="250" x2="260" y2="175" stroke="#e53e3e" stroke-width="3"/>
+      <polygon points="260,175 255,185 265,185" fill="#e53e3e"/>
+      <text x="275" y="218" font-size="8" fill="#e53e3e" font-weight="600" transform="rotate(-90,275,218)">CWR</text>
+
+      <!-- ═══ 기계실: Pump Station ═══ -->
+      <rect x="120" y="240" width="260" height="72" rx="10" fill="white" stroke="#e53e3e" stroke-width="1.5"/>
+      <text x="250" y="264" text-anchor="middle" font-size="11" font-weight="700" fill="#c53030">냉수 펌프실 (B4F)</text>
+      <text x="250" y="280" text-anchor="middle" font-size="9" fill="#4a5568">1차/2차 냉수순환펌프</text>
+      <text x="250" y="294" text-anchor="middle" font-size="9" fill="#718096">CWS 공급관 / CWR 환수관 분배</text>
+
+      <!-- Pipe header -->
+      <rect x="440" y="240" width="250" height="72" rx="10" fill="white" stroke="#e53e3e" stroke-width="1.5"/>
+      <text x="565" y="264" text-anchor="middle" font-size="11" font-weight="700" fill="#c53030">배관 헤더 &amp; 밸브</text>
+      <text x="565" y="280" text-anchor="middle" font-size="9" fill="#4a5568">자동밸브, 스트레이너, 공기분리기</text>
+      <text x="565" y="294" text-anchor="middle" font-size="9" fill="#718096">P.I.B.C.V / 차압유량조절밸브</text>
+
+      <!-- Pump to Header -->
+      <line x1="380" y1="276" x2="440" y2="276" stroke="#3182ce" stroke-width="2.5"/>
+      <polygon points="440,276 432,271 432,281" fill="#3182ce"/>
+
+      <!-- ═══ Pipe: Pump Room → Data Hall ═══ -->
+      <line x1="250" y1="312" x2="250" y2="380" stroke="#3182ce" stroke-width="3"/>
+      <polygon points="250,385 245,375 255,375" fill="#3182ce"/>
+
+      <line x1="300" y1="380" x2="300" y2="312" stroke="#e53e3e" stroke-width="3"/>
+      <polygon points="300,312 295,322 305,322" fill="#e53e3e"/>
+
+      <!-- ═══ 데이터홀: CRAH ═══ -->
+      <!-- CRAH units -->
+      <rect x="100" y="380" width="180" height="86" rx="10" fill="white" stroke="#3182ce" stroke-width="2"/>
+      <text x="190" y="404" text-anchor="middle" font-size="11" font-weight="700" fill="#2b6cb0">CRAH 유닛</text>
+      <text x="190" y="420" text-anchor="middle" font-size="9" fill="#4a5568">157,000 CMH / 2,416 kW</text>
+      <text x="190" y="434" text-anchor="middle" font-size="9" fill="#718096">EC Fan + Cooling Coil</text>
+      <text x="190" y="448" text-anchor="middle" font-size="9" fill="#718096">MERV 8 필터 / Oval Coil</text>
+
+      <!-- CRAH count -->
+      <rect x="310" y="380" width="200" height="86" rx="10" fill="white" stroke="#3182ce" stroke-width="1.5"/>
+      <text x="410" y="404" text-anchor="middle" font-size="11" font-weight="700" fill="#2b6cb0">CRAH 배치 현황</text>
+      <text x="410" y="422" text-anchor="middle" font-size="9" fill="#4a5568">2F~6F 각 층 Data Hall</text>
+      <text x="410" y="436" text-anchor="middle" font-size="9" fill="#4a5568">A동: 층당 약 14대</text>
+      <text x="410" y="450" text-anchor="middle" font-size="9" fill="#718096">전체 약 100+ 대 CRAH 운용</text>
+
+      <!-- CRAH internals -->
+      <rect x="545" y="380" width="220" height="86" rx="10" fill="white" stroke="#63b3ed" stroke-width="1.5"/>
+      <text x="655" y="404" text-anchor="middle" font-size="11" font-weight="700" fill="#2b6cb0">CRAH 작동 원리</text>
+      <text x="655" y="420" text-anchor="middle" font-size="9" fill="#4a5568">냉수(CWS) → 냉각코일 통과</text>
+      <text x="655" y="434" text-anchor="middle" font-size="9" fill="#4a5568">EC Fan으로 서버실 열기 흡입</text>
+      <text x="655" y="448" text-anchor="middle" font-size="9" fill="#4a5568">냉각된 공기 → Raised Floor 하부 공급</text>
+
+      <!-- Raised Floor Note -->
+      <rect x="800" y="380" width="170" height="86" rx="10" fill="#ebf8ff" stroke="#90cdf4" stroke-width="1.5"/>
+      <text x="885" y="404" text-anchor="middle" font-size="11" font-weight="700" fill="#2b6cb0">에어플로우</text>
+      <text x="885" y="422" text-anchor="middle" font-size="9" fill="#4a5568">Raised Floor 하부</text>
+      <text x="885" y="436" text-anchor="middle" font-size="9" fill="#4a5568">→ Cold Aisle 급기</text>
+      <text x="885" y="450" text-anchor="middle" font-size="9" fill="#4a5568">→ Hot Aisle 환기</text>
+
+      <!-- ═══ 서버실: Racks ═══ -->
+      <!-- Rack icons -->
+      <rect x="140" y="530" width="60" height="80" rx="4" fill="#4a5568" stroke="#2d3748" stroke-width="1.5"/>
+      <rect x="146" y="536" width="48" height="6" rx="2" fill="#68d391"/>
+      <rect x="146" y="546" width="48" height="6" rx="2" fill="#68d391"/>
+      <rect x="146" y="556" width="48" height="6" rx="2" fill="#68d391"/>
+      <rect x="146" y="566" width="48" height="6" rx="2" fill="#fc8181"/>
+      <rect x="146" y="576" width="48" height="6" rx="2" fill="#fc8181"/>
+      <rect x="146" y="586" width="48" height="6" rx="2" fill="#fc8181"/>
+      <rect x="146" y="596" width="48" height="6" rx="2" fill="#68d391"/>
+      <text x="170" y="624" text-anchor="middle" font-size="9" fill="#4a5568">서버 랙</text>
+
+      <rect x="230" y="530" width="60" height="80" rx="4" fill="#4a5568" stroke="#2d3748" stroke-width="1.5"/>
+      <rect x="236" y="536" width="48" height="6" rx="2" fill="#68d391"/>
+      <rect x="236" y="546" width="48" height="6" rx="2" fill="#68d391"/>
+      <rect x="236" y="556" width="48" height="6" rx="2" fill="#fc8181"/>
+      <rect x="236" y="566" width="48" height="6" rx="2" fill="#68d391"/>
+      <rect x="236" y="576" width="48" height="6" rx="2" fill="#fc8181"/>
+      <rect x="236" y="586" width="48" height="6" rx="2" fill="#68d391"/>
+      <rect x="236" y="596" width="48" height="6" rx="2" fill="#fc8181"/>
+
+      <rect x="320" y="530" width="60" height="80" rx="4" fill="#4a5568" stroke="#2d3748" stroke-width="1.5"/>
+      <rect x="326" y="536" width="48" height="6" rx="2" fill="#68d391"/>
+      <rect x="326" y="546" width="48" height="6" rx="2" fill="#fc8181"/>
+      <rect x="326" y="556" width="48" height="6" rx="2" fill="#68d391"/>
+      <rect x="326" y="566" width="48" height="6" rx="2" fill="#68d391"/>
+      <rect x="326" y="576" width="48" height="6" rx="2" fill="#fc8181"/>
+      <rect x="326" y="586" width="48" height="6" rx="2" fill="#68d391"/>
+      <rect x="326" y="596" width="48" height="6" rx="2" fill="#fc8181"/>
+
+      <!-- Cold Aisle label -->
+      <rect x="420" y="530" width="130" height="36" rx="8" fill="#bee3f8"/>
+      <text x="485" y="553" text-anchor="middle" font-size="11" font-weight="700" fill="#1a365d">Cold Aisle</text>
+      <text x="485" y="580" text-anchor="middle" font-size="9" fill="#2b6cb0">↑ Raised Floor에서</text>
+      <text x="485" y="593" text-anchor="middle" font-size="9" fill="#2b6cb0">냉기 올라옴</text>
+
+      <!-- Hot Aisle label -->
+      <rect x="420" y="610" width="130" height="36" rx="8" fill="#fed7d7"/>
+      <text x="485" y="633" text-anchor="middle" font-size="11" font-weight="700" fill="#742a2a">Hot Aisle</text>
+
+      <!-- More racks -->
+      <rect x="580" y="530" width="60" height="80" rx="4" fill="#4a5568" stroke="#2d3748" stroke-width="1.5"/>
+      <rect x="586" y="536" width="48" height="6" rx="2" fill="#68d391"/>
+      <rect x="586" y="546" width="48" height="6" rx="2" fill="#fc8181"/>
+      <rect x="586" y="556" width="48" height="6" rx="2" fill="#68d391"/>
+      <rect x="586" y="566" width="48" height="6" rx="2" fill="#fc8181"/>
+      <rect x="586" y="576" width="48" height="6" rx="2" fill="#68d391"/>
+      <rect x="586" y="586" width="48" height="6" rx="2" fill="#68d391"/>
+      <rect x="586" y="596" width="48" height="6" rx="2" fill="#fc8181"/>
+
+      <rect x="670" y="530" width="60" height="80" rx="4" fill="#4a5568" stroke="#2d3748" stroke-width="1.5"/>
+      <rect x="676" y="536" width="48" height="6" rx="2" fill="#68d391"/>
+      <rect x="676" y="546" width="48" height="6" rx="2" fill="#68d391"/>
+      <rect x="676" y="556" width="48" height="6" rx="2" fill="#fc8181"/>
+      <rect x="676" y="566" width="48" height="6" rx="2" fill="#68d391"/>
+      <rect x="676" y="576" width="48" height="6" rx="2" fill="#fc8181"/>
+      <rect x="676" y="586" width="48" height="6" rx="2" fill="#68d391"/>
+      <rect x="676" y="596" width="48" height="6" rx="2" fill="#68d391"/>
+
+      <rect x="760" y="530" width="60" height="80" rx="4" fill="#4a5568" stroke="#2d3748" stroke-width="1.5"/>
+      <rect x="766" y="536" width="48" height="6" rx="2" fill="#fc8181"/>
+      <rect x="766" y="546" width="48" height="6" rx="2" fill="#68d391"/>
+      <rect x="766" y="556" width="48" height="6" rx="2" fill="#68d391"/>
+      <rect x="766" y="566" width="48" height="6" rx="2" fill="#fc8181"/>
+      <rect x="766" y="576" width="48" height="6" rx="2" fill="#68d391"/>
+      <rect x="766" y="586" width="48" height="6" rx="2" fill="#fc8181"/>
+      <rect x="766" y="596" width="48" height="6" rx="2" fill="#68d391"/>
+
+      <!-- Heat arrows from racks to CRAH -->
+      <path d="M170 525 L170 470" stroke="#e53e3e" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <polygon points="170,470 166,478 174,478" fill="#e53e3e"/>
+      <path d="M260 525 L260 470" stroke="#e53e3e" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <polygon points="260,470 256,478 264,478" fill="#e53e3e"/>
+
+      <!-- Cold air arrows from CRAH to racks -->
+      <path d="M610 470 L610 525" stroke="#3182ce" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <polygon points="610,525 606,517 614,517" fill="#3182ce"/>
+      <path d="M700 470 L700 525" stroke="#3182ce" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <polygon points="700,525 696,517 704,517" fill="#3182ce"/>
+
+      <!-- Temperature labels -->
+      <rect x="860" y="530" width="160" height="90" rx="8" fill="white" stroke="#e2e8f0" stroke-width="1"/>
+      <text x="940" y="550" text-anchor="middle" font-size="10" font-weight="700" fill="#1e3a5f">온도 범위</text>
+      <text x="940" y="568" text-anchor="middle" font-size="9" fill="#3182ce">급기(Cold): 18~27°C</text>
+      <text x="940" y="584" text-anchor="middle" font-size="9" fill="#e53e3e">환기(Hot): 35~45°C</text>
+      <text x="940" y="600" text-anchor="middle" font-size="9" fill="#718096">습도: 8~70% RH</text>
+
+      <!-- Arrow markers -->
+      <defs>
+        <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#38a169"/>
+        </marker>
+        <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#3182ce"/>
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#e53e3e"/>
+        </marker>
+      </defs>
+    </svg>
+  </div>
+</div>
+
+<!-- ════════════════ 2. 냉각 흐름 단계 ════════════════ -->
+<div class="section">
+  <div class="section-title"><span class="num">2</span> 열 제거 및 냉각 흐름 (Step-by-Step)</div>
+
+  <div class="flow-steps">
+    <div class="flow-step" style="border-left:4px solid #e53e3e;">
+      <div class="step-num" style="background:#e53e3e;">1</div>
+      <h5>서버 발열</h5>
+      <p>CPU/GPU 등 IT장비가<br>전력을 소비하며 열 발생</p>
+    </div>
+    <div class="flow-arrow">&rarr;</div>
+    <div class="flow-step" style="border-left:4px solid #ed8936;">
+      <div class="step-num" style="background:#ed8936;">2</div>
+      <h5>Hot Aisle 집열</h5>
+      <p>서버 후면으로 배출된<br>고온 공기가 Hot Aisle에 집중</p>
+    </div>
+    <div class="flow-arrow">&rarr;</div>
+    <div class="flow-step" style="border-left:4px solid #3182ce;">
+      <div class="step-num">3</div>
+      <h5>CRAH 열교환</h5>
+      <p>CRAH가 고온공기를 흡입,<br>냉수코일로 열을 냉수에 전달</p>
+    </div>
+    <div class="flow-arrow">&rarr;</div>
+    <div class="flow-step" style="border-left:4px solid #805ad5;">
+      <div class="step-num" style="background:#805ad5;">4</div>
+      <h5>냉수 열운반</h5>
+      <p>가열된 환수(CWR)가<br>배관으로 냉동기로 이동</p>
+    </div>
+    <div class="flow-arrow">&rarr;</div>
+    <div class="flow-step" style="border-left:4px solid #38a169;">
+      <div class="step-num" style="background:#38a169;">5</div>
+      <h5>냉동기 방열</h5>
+      <p>공냉식 냉동기가 외기로<br>열을 방출, 냉수를 재냉각</p>
+    </div>
+    <div class="flow-arrow">&rarr;</div>
+    <div class="flow-step" style="border-left:4px solid #2b6cb0;">
+      <div class="step-num" style="background:#2b6cb0;">6</div>
+      <h5>Cold Aisle 급기</h5>
+      <p>냉각된 공기가 Raised Floor<br>하부 → Cold Aisle로 공급</p>
+    </div>
+  </div>
+
+  <div class="temp-flow" style="margin-top:24px;">
+    <div class="temp-box temp-cold">냉수 공급(CWS)<br><strong>약 7°C</strong></div>
+    <div class="temp-arrow">&rarr;</div>
+    <div class="temp-box" style="background:#e9d8fd; color:#553c9a;">CRAH 냉각코일<br><strong>열교환</strong></div>
+    <div class="temp-arrow">&rarr;</div>
+    <div class="temp-box temp-warm">냉수 환수(CWR)<br><strong>약 13~15°C</strong></div>
+    <div class="temp-arrow">&rarr;</div>
+    <div class="temp-box temp-hot">냉동기 방열<br><strong>외기로 열 배출</strong></div>
+    <div class="temp-arrow">&rarr;</div>
+    <div class="temp-box temp-cold">재냉각 완료<br><strong>약 7°C</strong></div>
+  </div>
+</div>
+
+<!-- ════════════════ 3. 외부: 프리쿨링 냉동기 ════════════════ -->
+<div class="section">
+  <div class="section-title"><span class="num">3</span> 외부: 프리쿨링 공냉식 냉동기 (Air Cooled Chiller with Free Cooling)</div>
+
+  <p style="font-size:0.9rem; color:#4a5568; margin-bottom:14px;">
+    Timbuktu DC의 열원 장비는 <strong>프리쿨링 기능이 내장된 공냉식 냉동기</strong>입니다.
+    일반 공냉식 냉동기와 달리, 외기 온도가 낮을 때 압축기를 가동하지 않고 외기만으로 냉수를 냉각할 수 있어 에너지 효율이 크게 향상됩니다.
+  </p>
+
+  <div class="card-grid">
+    <div class="info-card">
+      <h4>🏗️ 데이터홀용 냉동기 (ICS-CH)</h4>
+      <ul>
+        <li><strong>수량:</strong> 20대 (ICS-CH-1 ~ ICS-CH-20)</li>
+        <li><strong>냉방용량:</strong> 2,250 kW (640 USRT) / 대</li>
+        <li><strong>총 냉방용량:</strong> 45,000 kW (45 MW)</li>
+        <li><strong>냉매:</strong> R-134a</li>
+        <li><strong>압축기:</strong> DI Free Centrifuge</li>
+        <li><strong>팬:</strong> EC Axial Fan</li>
+        <li><strong>냉수온도:</strong> 입구 38.3°C / 출구 31.2°C (설계)</li>
+        <li><strong>제조사 참조:</strong> BSSA, MOCP 1000A</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>🔧 유틸리티용 냉동기 (UCS-CH)</h4>
+      <ul>
+        <li><strong>수량:</strong> 3대 (UCS-CH-1 ~ UCS-CH-3)</li>
+        <li><strong>냉방용량:</strong> 1,200 kW (341 USRT) / 대</li>
+        <li><strong>용도:</strong> 전기실, 사무공간, UPS실 등 일반구역</li>
+        <li><strong>냉매:</strong> R-134a</li>
+        <li><strong>팬:</strong> EC Axial Fan</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>🌿 프리쿨링(Free Cooling) 원리</h4>
+      <ul>
+        <li><strong>저온 외기 시:</strong> 외기 팬만 가동하여 냉수를 냉각 (압축기 OFF)</li>
+        <li><strong>중간 외기 시:</strong> 프리쿨링 + 기계냉동 병행 운전</li>
+        <li><strong>고온 외기 시:</strong> 기계식 냉동 전환 (압축기 ON 전부하)</li>
+        <li><strong>효과:</strong> 연간 에너지 소비 30~50% 절감 가능</li>
+        <li><strong>핵심:</strong> 외기온도 모니터링 → 자동 전환 운전</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="highlight-box" style="margin-top:18px;">
+    <strong>프리쿨링 공냉식의 장점:</strong> 냉각탑(Cooling Tower)이 필요 없어 물 소비가 거의 없고, 레지오넬라균 등 수질 관리 리스크가 없습니다.
+    외기를 직접 활용하여 에너지 효율이 높으며, 유지보수가 상대적으로 간단합니다.
+  </div>
+</div>
+
+<!-- ════════════════ 4. 내부: CRAH ════════════════ -->
+<div class="section">
+  <div class="section-title"><span class="num">4</span> 내부: CRAH (Computer Room Air Handler) &mdash; 데이터홀 냉각</div>
+
+  <p style="font-size:0.9rem; color:#4a5568; margin-bottom:14px;">
+    CRAH는 냉동기에서 공급받은 <strong>냉수(Chilled Water)</strong>를 내부 냉각코일에 순환시키며,
+    EC Fan으로 데이터홀의 고온 공기를 흡입하여 냉각한 뒤 Raised Floor 하부로 급기합니다.
+  </p>
+
+  <table class="spec-table">
+    <thead>
+      <tr>
+        <th>항목</th>
+        <th>사양</th>
+        <th>비고</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>장비번호</td><td>A-2F~7F-CAH1 / ICS-CAH-1~14 등</td><td>층별 14대 내외</td></tr>
+      <tr><td>용도</td><td>Data Hall 전용 CRAH</td><td>현장조립 바닥 설치형</td></tr>
+      <tr><td>풍량</td><td>157,000 CMH</td><td>대형 EC Fan</td></tr>
+      <tr><td>냉방 능력</td><td>2,416 kW (약 687 USRT)</td><td>전현열 처리</td></tr>
+      <tr><td>Fan 방식</td><td>EC Fan (전자정류 모터)</td><td>에너지 절감, 가변속 제어</td></tr>
+      <tr><td>냉각코일</td><td>Oval Coil (AHP), E.G 38%</td><td>고효율 열교환</td></tr>
+      <tr><td>필터</td><td>MERV 8</td><td>전단/후단 필터</td></tr>
+      <tr><td>팬 정압</td><td>IN 25 / OUT 30 Pa</td><td>Raised Floor 급기 기준</td></tr>
+      <tr><td>제어</td><td>CRAH 전산기실 자동제어 (BMS 연동)</td><td>온/습도 기반 가변운전</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ════════════════ 5. 연계 구조 ════════════════ -->
+<div class="section">
+  <div class="section-title"><span class="num">5</span> 외부 냉동기 ↔ 내부 CRAH 연계 운전 구조</div>
+
+  <div class="diagram-wrap">
+    <svg viewBox="0 0 1060 380" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:1060px;">
+      <!-- Outdoor zone -->
+      <rect x="20" y="20" width="300" height="160" rx="12" fill="#f0fff4" stroke="#9ae6b4" stroke-width="1.5"/>
+      <text x="170" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="#276749">옥상 / 옥외</text>
+
+      <!-- Chiller -->
+      <rect x="50" y="60" width="240" height="100" rx="10" fill="white" stroke="#38a169" stroke-width="2"/>
+      <text x="170" y="84" text-anchor="middle" font-size="11" font-weight="700" fill="#276749">프리쿨링 공냉식 냉동기</text>
+      <text x="170" y="100" text-anchor="middle" font-size="9" fill="#4a5568">외기로 냉매 응축 → 냉수 생성</text>
+      <text x="100" y="124" font-size="9" fill="#38a169" font-weight="600">외기 흡입 →</text>
+      <text x="100" y="140" font-size="9" fill="#e53e3e" font-weight="600">← 열 방출</text>
+      <text x="200" y="130" font-size="20">🌀</text>
+      <text x="230" y="145" font-size="9" fill="#d69e2e" font-weight="600">R-134a</text>
+
+      <!-- Mechanical room -->
+      <rect x="380" y="20" width="300" height="160" rx="12" fill="#fff5f5" stroke="#fed7d7" stroke-width="1.5"/>
+      <text x="530" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="#c53030">지하4층 기계실</text>
+
+      <rect x="400" y="60" width="120" height="50" rx="8" fill="white" stroke="#e53e3e" stroke-width="1.5"/>
+      <text x="460" y="82" text-anchor="middle" font-size="10" font-weight="600" fill="#c53030">1차 펌프</text>
+      <text x="460" y="96" text-anchor="middle" font-size="8" fill="#718096">정유량 운전</text>
+
+      <rect x="540" y="60" width="120" height="50" rx="8" fill="white" stroke="#e53e3e" stroke-width="1.5"/>
+      <text x="600" y="82" text-anchor="middle" font-size="10" font-weight="600" fill="#c53030">2차 펌프</text>
+      <text x="600" y="96" text-anchor="middle" font-size="8" fill="#718096">변유량 운전</text>
+
+      <rect x="410" y="120" width="250" height="44" rx="8" fill="white" stroke="#e2e8f0" stroke-width="1"/>
+      <text x="535" y="140" text-anchor="middle" font-size="9" fill="#4a5568">배관 헤더 · 자동밸브 · 스트레이너 · 공기분리기</text>
+      <text x="535" y="154" text-anchor="middle" font-size="9" fill="#718096">P.I.B.C.V (차압독립유량조절밸브)</text>
+
+      <!-- Data Hall -->
+      <rect x="740" y="20" width="300" height="160" rx="12" fill="#ebf8ff" stroke="#90cdf4" stroke-width="1.5"/>
+      <text x="890" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="#2b6cb0">데이터홀 (2F~6F)</text>
+
+      <rect x="760" y="60" width="260" height="100" rx="10" fill="white" stroke="#3182ce" stroke-width="2"/>
+      <text x="890" y="84" text-anchor="middle" font-size="11" font-weight="700" fill="#2b6cb0">CRAH (층당 ~14대)</text>
+      <text x="890" y="102" text-anchor="middle" font-size="9" fill="#4a5568">냉수코일 → 공기냉각 → Raised Floor 급기</text>
+      <text x="890" y="120" text-anchor="middle" font-size="9" fill="#4a5568">Hot Aisle 흡기 → 열교환 → Cold Aisle 배출</text>
+      <text x="890" y="138" text-anchor="middle" font-size="9" fill="#718096">157,000 CMH / 2,416 kW per unit</text>
+
+      <!-- CWS pipe (blue) -->
+      <line x1="290" y1="80" x2="400" y2="80" stroke="#3182ce" stroke-width="3.5"/>
+      <polygon points="395,80 385,75 385,85" fill="#3182ce"/>
+      <text x="345" y="74" text-anchor="middle" font-size="8" font-weight="700" fill="#3182ce">CWS (냉수공급)</text>
+
+      <line x1="660" y1="80" x2="760" y2="80" stroke="#3182ce" stroke-width="3.5"/>
+      <polygon points="755,80 745,75 745,85" fill="#3182ce"/>
+
+      <!-- CWR pipe (red) -->
+      <line x1="400" y1="100" x2="290" y2="100" stroke="#e53e3e" stroke-width="3.5"/>
+      <polygon points="295,100 305,95 305,105" fill="#e53e3e"/>
+      <text x="345" y="116" text-anchor="middle" font-size="8" font-weight="700" fill="#e53e3e">CWR (냉수환수)</text>
+
+      <line x1="760" y1="100" x2="660" y2="100" stroke="#e53e3e" stroke-width="3.5"/>
+      <polygon points="665,100 675,95 675,105" fill="#e53e3e"/>
+
+      <!-- Server racks bottom -->
+      <rect x="740" y="210" width="300" height="150" rx="12" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5"/>
+      <text x="890" y="234" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">서버 랙 (Data Hall 내부)</text>
+
+      <!-- Mini racks -->
+      <rect x="770" y="250" width="36" height="60" rx="3" fill="#4a5568"/>
+      <rect x="814" y="250" width="36" height="60" rx="3" fill="#4a5568"/>
+      <rect x="858" y="250" width="36" height="60" rx="3" fill="#4a5568"/>
+      <rect x="902" y="250" width="36" height="60" rx="3" fill="#4a5568"/>
+      <rect x="946" y="250" width="36" height="60" rx="3" fill="#4a5568"/>
+      <rect x="990" y="250" width="36" height="60" rx="3" fill="#4a5568"/>
+
+      <text x="810" y="330" font-size="9" fill="#92400e">Cold Aisle ↑</text>
+      <text x="930" y="330" font-size="9" fill="#92400e">Hot Aisle ↑</text>
+      <text x="890" y="350" text-anchor="middle" font-size="9" fill="#718096">Raised Floor 하부 냉기 급기 구조</text>
+
+      <!-- Heat arrow up -->
+      <path d="M890 245 L890 180" stroke="#e53e3e" stroke-width="2" stroke-dasharray="5,3"/>
+      <polygon points="890,182 885,192 895,192" fill="#e53e3e"/>
+      <text x="910" y="215" font-size="8" fill="#e53e3e" font-weight="600">열기 환수</text>
+
+      <!-- Cold air down -->
+      <path d="M850 164 L850 245" stroke="#3182ce" stroke-width="2" stroke-dasharray="5,3"/>
+      <polygon points="850,242 845,232 855,232" fill="#3182ce"/>
+      <text x="830" y="215" font-size="8" fill="#3182ce" font-weight="600" text-anchor="end">냉기 급기</text>
+    </svg>
+  </div>
+
+  <div class="highlight-box" style="margin-top:18px;">
+    <strong>연계 운전 요약:</strong>
+    프리쿨링 공냉식 냉동기(외부) → 1차 펌프(정유량) → 2차 펌프(변유량) → 배관 수직 라이저 → 각 층 CRAH 냉수코일 →
+    CRAH EC Fan이 Hot Aisle 공기를 흡입하여 냉각코일로 열교환 → Raised Floor 하부로 냉기 급기 → Cold Aisle → 서버 → Hot Aisle → 반복
+  </div>
+</div>
+
+<!-- ════════════════ 6. 층별 배치 ════════════════ -->
+<div class="section">
+  <div class="section-title"><span class="num">6</span> 층별 냉각설비 배치 (A동 기준)</div>
+
+  <table class="spec-table">
+    <thead>
+      <tr>
+        <th>층</th>
+        <th>주요 냉각 설비</th>
+        <th>역할</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="tag tag-green">옥상/옥외</span></td>
+        <td>프리쿨링 공냉식 냉동기 20대 + 유틸리티 냉동기 3대</td>
+        <td>냉수 생성 및 외기 방열 (총 약 48.6 MW)</td>
+      </tr>
+      <tr>
+        <td><span class="tag tag-amber">지상3~4층</span></td>
+        <td>CRAH (Data Hall), 전기실, UPS 배터리실</td>
+        <td>서버 냉각 급기, 전력 인프라 냉각</td>
+      </tr>
+      <tr>
+        <td><span class="tag tag-amber">지상2층</span></td>
+        <td>CRAH (Data Hall), 사무공간, NOC</td>
+        <td>서버 냉각 + 일반 공조</td>
+      </tr>
+      <tr>
+        <td><span class="tag tag-amber">지상1층</span></td>
+        <td>장온장습기, MMR, 발전기실, BBU</td>
+        <td>외부 냉동기 연결부, 전력 인프라</td>
+      </tr>
+      <tr>
+        <td><span class="tag tag-blue">지하1층</span></td>
+        <td>CRAH (Data Hall), 공조배관 PIT</td>
+        <td>하부 데이터홀 냉각, 배관 경유</td>
+      </tr>
+      <tr>
+        <td><span class="tag tag-blue">지하2층</span></td>
+        <td>Catcher 발전기실, UPS실, 냉수배관</td>
+        <td>비상전력, 냉수 분배</td>
+      </tr>
+      <tr>
+        <td><span class="tag tag-blue">지하3층</span></td>
+        <td>냉수배관, 물탱크실</td>
+        <td>냉수 저장 및 분배</td>
+      </tr>
+      <tr>
+        <td><span class="tag tag-red">지하4층</span></td>
+        <td>냉수 1차/2차 펌프, 배관 헤더, 소화펌프실</td>
+        <td>냉수 순환 동력원, 배관 분배 중심</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ════════════════ 7. 핵심 설계 특징 ════════════════ -->
+<div class="section">
+  <div class="section-title"><span class="num">7</span> 핵심 설계 특징 및 기술 사양 요약</div>
+
+  <div class="card-grid">
+    <div class="info-card">
+      <h4>💧 냉수 배관 시스템</h4>
+      <ul>
+        <li>CWS(냉수공급) / CWR(냉수환수) 2관식</li>
+        <li>1차 펌프(정유량) + 2차 펌프(변유량) 구성</li>
+        <li>P.I.B.C.V 차압독립유량조절밸브</li>
+        <li>자동 공기빼기 밸브, 스트레이너 설치</li>
+        <li>수직 라이저 → 각 층 CRAH 분배</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>🌬️ 공기 순환 방식</h4>
+      <ul>
+        <li>Raised Floor 급기 방식</li>
+        <li>Cold Aisle / Hot Aisle 구분 운영</li>
+        <li>CRAH의 EC Fan으로 가변속 공기순환</li>
+        <li>급기 온도: 18~27°C 유지</li>
+        <li>습도: 8~70% RH 범위 관리</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>⚡ 자동제어 시스템</h4>
+      <ul>
+        <li>BMS 연동 CRAH 자동제어</li>
+        <li>외기 온도 기반 프리쿨링 자동 전환</li>
+        <li>온/습도 센서 기반 CRAH 운전 제어</li>
+        <li>냉수 유량 자동 조절 (2-Way/3-Way 밸브)</li>
+        <li>FDMS (누수감지) 시스템 연동</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>🛡️ 안전 및 이중화</h4>
+      <ul>
+        <li>냉동기 N+1 이상 이중화 구성</li>
+        <li>CRAH 복수 대 배치로 장애 대응</li>
+        <li>누수감지 시스템 (M60 계열) 전 구역</li>
+        <li>경유배관 비상 냉동기 운전 지원</li>
+        <li>UPS 전원 공급으로 냉각 연속성 보장</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ 8. 요약 ════════════════ -->
+<div class="section" style="background: linear-gradient(135deg, #1e3a5f 0%, #2b6cb0 100%); color: white;">
+  <div class="section-title" style="color: white;"><span class="num" style="background:white; color:#1e3a5f;">✓</span> 전체 냉각 사이클 요약</div>
+
+  <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px; margin-top:12px;">
+    <div>
+      <p style="font-size:0.92rem; line-height:1.9; opacity:0.95;">
+        <strong style="color:#90cdf4;">1)</strong> 서버가 전력을 소비하며 <strong>열 발생</strong><br>
+        <strong style="color:#90cdf4;">2)</strong> 뜨거운 공기가 <strong>Hot Aisle</strong>에 집중<br>
+        <strong style="color:#90cdf4;">3)</strong> CRAH가 고온 공기를 <strong>흡입</strong><br>
+        <strong style="color:#90cdf4;">4)</strong> 내부 <strong>냉수코일</strong>에서 공기와 냉수 간 열교환<br>
+        <strong style="color:#90cdf4;">5)</strong> 냉각된 공기를 <strong>Raised Floor 하부</strong>로 급기
+      </p>
+    </div>
+    <div>
+      <p style="font-size:0.92rem; line-height:1.9; opacity:0.95;">
+        <strong style="color:#68d391;">6)</strong> <strong>Cold Aisle</strong>을 통해 서버 전면에 냉기 공급<br>
+        <strong style="color:#68d391;">7)</strong> 가열된 냉수(CWR)가 <strong>지하4층 펌프실</strong>로 이동<br>
+        <strong style="color:#68d391;">8)</strong> 펌프가 냉수를 <strong>옥외 프리쿨링 냉동기</strong>로 송수<br>
+        <strong style="color:#68d391;">9)</strong> 냉동기가 <strong>외기</strong>를 이용해 냉수를 재냉각<br>
+        <strong style="color:#68d391;">10)</strong> 재냉각된 냉수가 다시 CRAH로 → <strong>순환 반복</strong>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<div style="text-align:center; padding:24px 0 8px; font-size:0.78rem; color:#a0aec0;">
+  TIMBUKTU 데이터센터 설계용역 &middot; HAEAHN Architecture &middot; 기계설비(M20 공조배관) 도면 기반 분석<br>
+  작성일: 2026년 4월 9일
+</div>
+
+</div><!-- /container -->
+</body>
+</html>
